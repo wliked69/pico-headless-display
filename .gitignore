@@ -1,0 +1,7 @@
+/artifacts/
+/dist/
+*.user
+*.log
+guard-profile.txt
+last-primary-mode.txt
+vdd-path-before.json
