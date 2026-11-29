@@ -426,6 +426,8 @@ internal static class PicoHeadlessGuard
                     return Prepare(true);
                 case "--guard":
                     if (args.Length != 1) return 3;
+                    if (!IsAdmin()) throw new InvalidOperationException("The display guard needs administrator privileges");
+                    FinishPendingSetup();
                     Configure(Path.Combine(BaseDirectory, PicoGuardProfile.FileName));
                     Run();
                     return 0;
@@ -446,5 +448,23 @@ internal static class PicoHeadlessGuard
     {
         Profile = PicoGuardProfile.Load(path);
         SessionSignal = new PicoSessionSignal(Profile);
+    }
+
+    private static void FinishPendingSetup()
+    {
+        string path = Path.Combine(BaseDirectory, PicoGuardProfile.FileName);
+        var pending = new FileInfo(Path.Combine(BaseDirectory, PicoGuardProfile.PendingName));
+        if (File.Exists(path) || !pending.Exists) return;
+        string installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), PicoGuardProfile.ProductFolder);
+        if (!String.Equals(installed, BaseDirectory, StringComparison.OrdinalIgnoreCase) || pending.Length > 16 ||
+            (pending.Attributes & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidOperationException("Invalid pending installation marker.");
+        string edition = File.ReadAllText(pending.FullName).Trim();
+        if (edition != "TMP" && edition != "Standard") throw new InvalidOperationException("Invalid pending application edition.");
+        PicoGuardProfile learned = PicoGuardProfile.CapturePreferred(edition);
+        PicoInheritedMode.Stage(BaseDirectory, learned.InitialMode);
+        PicoInheritedMode.WriteAtomic(path, String.Join(Environment.NewLine, learned.Serialize()) + Environment.NewLine);
+        File.Delete(pending.FullName);
+        Log("completed pending device calibration");
     }
 }

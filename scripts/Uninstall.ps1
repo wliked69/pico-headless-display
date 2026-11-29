@@ -44,7 +44,7 @@ if ((Test-Path -LiteralPath $managedVdd -PathType Container) -and
     }
     if (!(Get-ChildItem -LiteralPath $managedVdd -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $managedVdd }
 }
-foreach ($file in @('PicoHeadlessDisplay.exe','PicoHeadlessStatus.exe','guard-profile.txt','guard.log','package.txt','vdd-path-before.json','last-primary-mode.txt')) {
+foreach ($file in @('PicoHeadlessDisplay.exe','PicoHeadlessStatus.exe','guard-profile.txt','guard.log','package.txt','vdd-path-before.json','last-primary-mode.txt','pending-setup-edition.txt','VirtualDisplayDriver.LICENSE.txt','Prepare.cmd')) {
     $path = Join-Path $folder $file
     if ((Test-Path -LiteralPath $path -PathType Leaf) -and !((Get-Item -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         Remove-Item -LiteralPath $path

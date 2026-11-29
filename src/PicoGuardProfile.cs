@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 internal sealed class PicoGuardProfile
 {
     internal const string FileName = "guard-profile.txt";
+    internal const string PendingName = "pending-setup-edition.txt";
     internal const string ProductFolder = "PicoHeadlessDisplay";
     private const string EnumRoot = @"SYSTEM\CurrentControlSet\Enum\ROOT\MTTVDD";
     private const string DevicePrefix = @"ROOT\MTTVDD\";
@@ -125,6 +126,13 @@ internal sealed class PicoGuardProfile
                 throw new InvalidOperationException("Windows could not confirm the powered-on DP monitor. Retry with the screen on, or omit the optional power probe.");
         }
         return result;
+    }
+
+    internal static PicoGuardProfile CapturePreferred(string edition)
+    {
+        PicoGuardProfile normal = Capture(edition, false);
+        try { return Capture(edition, true); }
+        catch (InvalidOperationException) { return normal; }
     }
 
     private static string Enc(string value) { return Convert.ToBase64String(Utf8.GetBytes(value)); }
